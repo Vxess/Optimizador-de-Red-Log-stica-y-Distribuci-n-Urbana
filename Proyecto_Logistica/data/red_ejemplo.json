@@ -1,0 +1,22 @@
+{
+  "nodos": [
+    {"id_nodo": "B01", "nombre": "Bodega_Central", "tipo": "bodega"},
+    {"id_nodo": "C01", "nombre": "Centro_Norte", "tipo": "centro"},
+    {"id_nodo": "C02", "nombre": "Centro_Medio", "tipo": "centro"},
+    {"id_nodo": "C03", "nombre": "Centro_Sur", "tipo": "centro"},
+    {"id_nodo": "P01", "nombre": "Entrega_1", "tipo": "punto_entrega"},
+    {"id_nodo": "P02", "nombre": "Entrega_2", "tipo": "punto_entrega"},
+    {"id_nodo": "P03", "nombre": "Entrega_3", "tipo": "punto_entrega"},
+    {"id_nodo": "P04", "nombre": "Entrega_4", "tipo": "punto_entrega"}
+  ],
+  "aristas": [
+    {"origen": "B01", "destino": "C01", "costo_distancia": 10, "capacidad_max": 200, "activa": true},
+    {"origen": "B01", "destino": "C02", "costo_distancia": 50, "capacidad_max": 300, "activa": true},
+    {"origen": "B01", "destino": "C03", "costo_distancia": 5,  "capacidad_max": 150, "activa": true},
+    {"origen": "C01", "destino": "C02", "costo_distancia": 8,  "capacidad_max": 100, "activa": true},
+    {"origen": "C01", "destino": "P01", "costo_distancia": 9,  "capacidad_max": 80,  "activa": true},
+    {"origen": "C02", "destino": "P02", "costo_distancia": 7,  "capacidad_max": 60,  "activa": true},
+    {"origen": "C02", "destino": "P03", "costo_distancia": 2,  "capacidad_max": 60,  "activa": true},
+    {"origen": "C03", "destino": "P04", "costo_distancia": 3,  "capacidad_max": 70,  "activa": true}
+  ]
+}
