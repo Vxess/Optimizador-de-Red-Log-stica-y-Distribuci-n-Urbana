@@ -563,16 +563,25 @@ class App(tk.Tk):
             self.canvas.itemconfig(halo, fill=mezclar(color, CANVAS_BG, 0.55))
             self.canvas.itemconfig(circ, outline=color, width=3)
 
-    def _pintar_arista(self, u, v, color, no_dirigida=False):
-        claves = [(u, v), (v, u)] if no_dirigida else [(u, v)]
+    def _pintar_arista(self, u, v, color, no_dirigida=False, costo=None):
+        """Resalta la arista u -> v. Con no_dirigida=True (MST) acepta también v -> u,
+        pero pinta SOLO UNA: la del tramo que el algoritmo eligió (mismo costo).
+        Así, si existe ida y vuelta (B02 -> C04 y C04 -> B02), no se pintan las dos."""
+        claves = [(u, v)]
+        if no_dirigida:
+            def costo_de(k):
+                return next((a.costo for a in self.g.adyacencia.get(k[0], [])
+                             if a.destino == k[1] and a.activa), None)
+            candidatas = [k for k in ((u, v), (v, u)) if k in self.item_arista and costo_de(k) is not None]
+            exactas = [k for k in candidatas if costo is None or costo_de(k) == costo]
+            claves = (exactas or candidatas)[:1]
         for k in claves:
             if k in self.item_arista:
                 linea, texto = self.item_arista[k]
                 self.canvas.itemconfig(linea, fill=color, width=4)
                 if texto:
                     self.canvas.itemconfig(texto, fill=color)
-                if not no_dirigida:
-                    return
+                return
 
     def _etiqueta_orden(self, nodo, i, color):
         x, y = self.pos[nodo]
@@ -731,7 +740,7 @@ class App(tk.Tk):
                 self._estado(f"MST con {algoritmo} · Σ MST = {r['costo_total']:g}")
                 return
             u, v, c = aristas[i]
-            self._pintar_arista(u, v, COLOR_MST, no_dirigida=True)
+            self._pintar_arista(u, v, COLOR_MST, no_dirigida=True, costo=c)
             self._pintar_nodo(u, COLOR_MST)
             self._pintar_nodo(v, COLOR_MST)
             total += c
