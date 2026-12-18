@@ -539,8 +539,17 @@ class App(tk.Tk):
         sx, sy = x1 + ux * r, y1 + uy * r
         ex, ey = x2 - ux * (r + 3), y2 - uy * (r + 3)
         mx, my = (sx + ex) / 2, (sy + ey) / 2
-        if curvar:
+        rodea = False
+        if curvar:  # ida y vuelta (u -> v y v -> u): cada una hacia un lado
             mx, my = mx - uy * 22, my + ux * 22
+        elif not grande and self._tapa_otro_nodo(a.origen, a.destino):
+            # la línea recta pasaría por encima de otro nodo (p. ej. P03 -> P01 sobre P02):
+            # se curva hacia arriba para que no parezca que sale de ese nodo
+            px, py = -uy, ux
+            if py > 0 or (abs(py) < 1e-6 and px > 0):
+                px, py = -px, -py
+            mx, my = mx + px * 60, my + py * 60
+            rodea = True
         estilo = dict(fill=COLOR_ARISTA, width=1 if grande else 2, capstyle=tk.ROUND,
                       arrow=None if grande else tk.LAST, arrowshape=(11, 13, 5))
         if not a.activa:
@@ -548,13 +557,30 @@ class App(tk.Tk):
         linea = c.create_line(sx, sy, mx, my, ex, ey, smooth=True, **estilo)
         texto = None
         if not grande:
+            # si la arista rodea un nodo, la etiqueta va sobre la curva (su punto medio)
+            lx, ly = ((sx + 2 * mx + ex) / 4, (sy + 2 * my + ey) / 4) if rodea else (mx, my)
             etiqueta = f"{a.costo:g}"
             w = 7 * len(etiqueta) + 12
-            rect_redondo(c, mx - w / 2, my - 10, mx + w / 2, my + 10, 9,
+            rect_redondo(c, lx - w / 2, ly - 10, lx + w / 2, ly + 10, 9,
                          fill=PANEL, outline=BORDE)
-            texto = c.create_text(mx, my, text=etiqueta, fill=TENUE if a.activa else BORDE,
+            texto = c.create_text(lx, ly, text=etiqueta, fill=TENUE if a.activa else BORDE,
                                   font=self.f_chico)
         return linea, texto
+
+    def _tapa_otro_nodo(self, u, v):
+        """¿El segmento recto u -> v pasa por encima de algún otro nodo?"""
+        (x1, y1), (x2, y2) = self.pos[u], self.pos[v]
+        dx, dy = x2 - x1, y2 - y1
+        largo2 = dx * dx + dy * dy or 1
+        for n, (x, y) in self.pos.items():
+            if n in (u, v):
+                continue
+            t = ((x - x1) * dx + (y - y1) * dy) / largo2
+            if 0 < t < 1:
+                cx, cy = x1 + t * dx, y1 + t * dy
+                if math.hypot(x - cx, y - cy) < self.radio + 10:
+                    return True
+        return False
 
     # ---------- helpers de resaltado ----------
     def _pintar_nodo(self, nodo, color):
