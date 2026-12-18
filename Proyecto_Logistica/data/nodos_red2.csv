@@ -1,0 +1,16 @@
+id_nodo,nombre,tipo
+B01,Bodega_Norte,bodega
+B02,Bodega_Sur,bodega
+C01,Centro_Carcelen,centro
+C02,Centro_La_Carolina,centro
+C03,Centro_Historico,centro
+C04,Centro_Quitumbe,centro
+C05,Centro_Cumbaya,centro
+P01,Entrega_Pomasqui,punto_entrega
+P02,Entrega_Cotocollao,punto_entrega
+P03,Entrega_El_Inca,punto_entrega
+P04,Entrega_La_Mariscal,punto_entrega
+P05,Entrega_San_Roque,punto_entrega
+P06,Entrega_Chillogallo,punto_entrega
+P07,Entrega_Conocoto,punto_entrega
+P08,Entrega_Tumbaco,punto_entrega
